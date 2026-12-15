@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>เสี่ยงทายการ์ดมงคลประจำวัน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@400;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #0f101a;
+      --bg-card: #181a2a;
+      --gold-light: #f6e2a1;
+      --gold-main: #d4af37;
+      --gold-dark: #8c6d1f;
+      --text-main: #f5f2e9;
+      --text-muted: #b8b2a6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: radial-gradient(circle at top, #1f2238 0%, var(--bg-dark) 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      text-align: center;
+    }
+
+    header {
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+    }
+
+    .title {
+      font-family: 'Noto Serif Thai', serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      background: linear-gradient(180deg, #fff6d6 0%, var(--gold-main) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .today-date {
+      font-size: 0.9rem;
+      color: var(--gold-light);
+      opacity: 0.9;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.45s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* หน้าเลือกวิธีเสี่ยงทาย */
+    .mode-box {
+      background: rgba(24, 26, 42, 0.85);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      padding: 20px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .mode-heading {
+      font-family: 'Noto Serif Thai', serif;
+      font-size: 1.12rem;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .mode-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .day-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--text-main);
+      padding: 11px 10px;
+      border-radius: 10px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .day-btn:last-child {
+      grid-column: span 2;
+      width: 60%;
+      margin: 0 auto;
+    }
+
+    .day-btn:hover, .day-btn:active {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: var(--gold-light);
+      transform: translateY(-2px);
+    }
+
+    .day-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 6px currentColor;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--gold-light);
+      background: linear-gradient(135deg, #b88c24 0%, #e6c667 50%, #a87d1a 100%);
+      color: #1a1506;
+      font-family: 'Prompt', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: var(--gold-light);
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(212, 175, 55, 0.12);
+    }
+
+    /* หน้าวางไพ่คว่ำหน้า (Pick a Card) */
+    .pick-status {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      color: var(--gold-light);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .pick-guide {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      line-height: 1.55;
+    }
+
+    .card-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .card-slot {
+      width: calc(25% - 10px);
+      min-width: 78px;
+      aspect-ratio: 3 / 4.2;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid rgba(212, 175, 55, 0.6);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      background: #1c1f33;
+      position: relative;
+    }
+
+    .card-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-slot:hover {
+      transform: translateY(-6px) scale(1.03);
+      border-color: #fff2b2;
+      box-shadow: 0 10px 22px rgba(212, 175, 55, 0.45);
+    }
+
+    .card-slot.shuffling {
+      animation: shuffleAnim 0.45s ease;
+    }
+
+    @keyframes shuffleAnim {
+      0% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(0.9) rotate(-4deg); opacity: 0.7; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .deck-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* หน้าแสดงผลการ์ด */
+    .result-card-wrap {
+      margin: 0 auto 18px;
+      max-width: 360px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--gold-main);
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.35);
+      animation: revealCard 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      background: #141624;
+    }
+
+    @keyframes revealCard {
+      0% { opacity: 0; transform: scale(0.85) rotateY(75deg); }
+      100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+    }
+
+    .result-card-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* กล่องเกร็ดทักษา */
+    .thaksa-box {
+      background: linear-gradient(180deg, rgba(28, 30, 48, 0.95) 0%, rgba(18, 19, 31, 0.98) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin-bottom: 20px;
+      text-align: left;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .thaksa-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .thaksa-title {
+      font-family: 'Noto Serif Thai', serif;
+      font-size: 1.05rem;
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    .thaksa-badge {
+      background: linear-gradient(135deg, #c99e2d, #f1d47a);
+      color: #1a1506;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 3px 12px;
+      border-radius: 20px;
+    }
+
+    .thaksa-text {
+      font-size: 0.93rem;
+      line-height: 1.65;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .thaksa-color {
+      font-size: 0.88rem;
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.1);
+      padding: 8px 12px;
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .img-error-note {
+      padding: 30px 16px;
+      font-size: 0.85rem;
+      color: #f6b3b3;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 class="title">การ์ดคำทำนายมงคล</h1>
+      <div class="today-date" id="todayDateText"></div>
+    </header>
+
+    <!-- หน้าแรก: เลือกวิธีเสี่ยงทาย -->
+    <section id="step-home" class="section active">
+      <div class="mode-box">
+        <h2 class="mode-heading">วิธีที่ 1: เสี่ยงทายตามวันเกิด</h2>
+        <p class="mode-desc">เลือกวันเกิดของท่าน เพื่อเปิดการ์ดมงคลพร้อมรับเกร็ดทักษาและสีเสริมดวงประจำวันนี้</p>
+        <div class="day-grid" id="dayButtons"></div>
+      </div>
+
+      <div class="mode-box">
+        <h2 class="mode-heading">วิธีที่ 2: เสี่ยงทายทันที</h2>
+        <p class="mode-desc">ตั้งจิตอธิษฐานแล้วเข้าสู่หน้าเลือกไพ่โดยไม่ต้องระบุวันเกิด</p>
+        <button class="btn-primary" onclick="startPickMode(null)">เข้าสู่หน้าเลือกไพ่ทันที</button>
+      </div>
+    </section>
+
+    <!-- หน้าที่ 2: วางไพ่คว่ำหน้า 7 ใบ (Pick a Card) -->
+    <section id="step-pick" class="section">
+      <div class="pick-status" id="pickStatusText"></div>
+      <p class="pick-guide">ตั้งจิตให้สงบ อธิษฐานถึงสิ่งที่ปรารถนาในวันนี้<br />แล้วแตะเลือกไพ่ 1 ใบที่ดึงดูดสายตาที่สุด</p>
+
+      <div class="card-grid" id="cardGrid"></div>
+
+      <div class="deck-actions">
+        <button class="btn-secondary" onclick="shuffleDeck(true)">สลับไพ่ใหม่</button>
+        <button class="btn-secondary" onclick="goHome()">กลับหน้าแรก</button>
+      </div>
+    </section>
+
+    <!-- หน้าที่ 3: แสดงผลการเปิดการ์ด -->
+    <section id="step-result" class="section">
+      <div class="result-card-wrap" id="resultCardWrap"></div>
+
+      <div class="thaksa-box" id="thaksaBox" style="display: none;">
+        <div class="thaksa-header">
+          <div class="thaksa-title" id="thaksaTitle"></div>
+          <div class="thaksa-badge" id="thaksaBadge"></div>
+        </div>
+        <p class="thaksa-text" id="thaksaText"></p>
+        <div class="thaksa-color" id="thaksaColor"></div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn-primary" onclick="drawAgain()">เสี่ยงทายใหม่อีกครั้ง</button>
+        <button class="btn-secondary" onclick="goHome()">เปลี่ยนวิธีเสี่ยงทาย / เปลี่ยนวันเกิด</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================
+       ตั้งค่าไฟล์ภาพ (แก้ตรงนี้ง่าย ๆ หากนามสกุลไฟล์ไม่ใช่ .jpg)
+       ========================================================= */
+    const IMAGE_FOLDER = "";       // หากเก็บภาพในโฟลเดอร์ย่อย ให้ใส่เช่น "images/"
+    const IMAGE_EXT = ".jpg";      // เปลี่ยนเป็น ".png" หรือ ".jpeg" ให้ตรงกับไฟล์จริง
+    const COVER_FILE = "Cover";    // ชื่อไฟล์ภาพหลังการ์ด
+    const CARD_FILES = [
+      "Card 1",
+      "Card 2",
+      "Card 3",
+      "Card 4",
+      "Card 5",
+      "Card 6",
+      "Card 7"
+    ];
+
+    /* =========================================================
+       ข้อมูลวันและหลักทักษา (7 วันเกิด เทียบวงทักษา 8 ภูมิ)
+       ========================================================= */
+    // ลำดับวงทักษาตามเข็มนาฬิกา: อาทิตย์(0), จันทร์(1), อังคาร(2), พุธ(3), เสาร์(4), พฤหัสบดี(5), ราหู(6), ศุกร์(7)
+    const DAYS_INFO = [
+      { jsDay: 0, name: "วันอาทิตย์", wheelIdx: 0, dotColor: "#e74c3c" },
+      { jsDay: 1, name: "วันจันทร์",  wheelIdx: 1, dotColor: "#f1c40f" },
+      { jsDay: 2, name: "วันอังคาร", wheelIdx: 2, dotColor: "#ff79b0" },
+      { jsDay: 3, name: "วันพุธ",    wheelIdx: 3, dotColor: "#2ecc71" },
+      { jsDay: 4, name: "วันพฤหัสบดี", wheelIdx: 5, dotColor: "#f39c12" },
+      { jsDay: 5, name: "วันศุกร์",   wheelIdx: 7, dotColor: "#3498db" },
+      { jsDay: 6, name: "วันเสาร์",   wheelIdx: 4, dotColor: "#9b59b6" }
+    ];
+
+    const WHEEL_COLORS = [
+      "สีแดง",                 // 0: อาทิตย์
+      "สีเหลือง สีขาว สีครีม",    // 1: จันทร์
+      "สีชมพู",                 // 2: อังคาร
+      "สีเขียว",                // 3: พุธ
+      "สีม่วง สีดำ",             // 4: เสาร์
+      "สีส้ม สีแสด สีทอง",       // 5: พฤหัสบดี
+      "สีเทา สีน้ำตาลเข้ม",       // 6: ราหู
+      "สีฟ้า สีน้ำเงิน"           // 7: ศุกร์
+    ];
+
+    const THAKSA_PHUMI = [
+      {
+        name: "บริวาร",
+        text: "พลังแห่งมิตรภาพและคนรอบข้างหนุนนำ วันนี้เหมาะแก่การประสานงาน ทำงานร่วมกับผู้อื่น หรือขอความช่วยเหลือจากคนใกล้ตัวจะได้รับความร่วมมืออย่างดี"
+      },
+      {
+        name: "อายุ",
+        text: "พลังแห่งความราบรื่นและความมั่นคง วันนี้เหมาะแก่การดูแลสุขภาพกายใจ ค่อย ๆ ดำเนินงานตามแผนอย่างไม่เร่งรีบ สิ่งที่ทำจะเติบโตอย่างยั่งยืน"
+      },
+      {
+        name: "เดช",
+        text: "พลังแห่งอำนาจ บารมี และความน่าเชื่อถือ วันนี้เหมาะแก่การตัดสินใจเรื่องสำคัญ การเจรจาต่อรอง หรือแสดงความสามารถให้ผู้คนยอมรับ"
+      },
+      {
+        name: "ศรี",
+        text: "พลังแห่งสิริมงคล โชคลาภ และเสน่ห์เมตตา วันนี้เป็นวันเปิดทางให้เรื่องดี ๆ เข้ามา เหมาะแก่การเริ่มต้นสิ่งใหม่ การค้าขาย และการพบปะผู้คน"
+      },
+      {
+        name: "มูละ",
+        text: "พลังแห่งทรัพย์สิน ฐานะ และความมั่งคั่ง วันนี้เหมาะแก่การจัดการเรื่องการเงิน การวางแผนเก็บออม การลงทุน หรือต่อยอดงานที่สร้างรายได้"
+      },
+      {
+        name: "อุตสาหะ",
+        text: "พลังแห่งความขยันหมั่นเพียรและความสำเร็จจากการลงมือทำ แม้มีภาระหน้าที่มาก แต่ความตั้งใจในวันนี้จะส่งผลลัพธ์ที่คุ้มค่าและน่าภูมิใจ"
+      },
+      {
+        name: "มนตรี",
+        text: "พลังแห่งผู้ใหญ่เมตตาและกัลยาณมิตรอุปถัมภ์ วันนี้หากติดขัดสิ่งใดให้ลองปรึกษาผู้ใหญ่หรือผู้มีประสบการณ์ จะได้รับคำชี้แนะและแรงสนับสนุนที่ดี"
+      },
+      {
+        name: "กาลกิณี",
+        text: "วันนี้ควรตั้งสติและใช้ความรอบคอบในการตัดสินใจเป็นพิเศษ หลีกเลี่ยงการปะทะทางอารมณ์ แล้วใช้พลังดีจากการ์ดมงคลใบนี้ช่วยประคองใจให้ผ่านพ้นไปอย่างราบรื่น"
+      }
+    ];
+
+    let selectedBirthDay = null; // null = ไม่ระบุวันเกิด, 0-6 = วันอาทิตย์-วันเสาร์
+    let shuffledCards = [];
+
+    // แสดงวันที่ปัจจุบันแบบไทย
+    function renderTodayDate() {
+      const now = new Date();
+      const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+      const thaiDate = now.toLocaleDateString('th-TH', options);
+      document.getElementById('todayDateText').textContent = thaiDate;
+    }
+
+    // สร้างปุ่มเลือกวันเกิด 7 วัน
+    function renderDayButtons() {
+      const container = document.getElementById('dayButtons');
+      container.innerHTML = "";
+      DAYS_INFO.forEach((day) => {
+        const btn = document.createElement('button');
+        btn.className = 'day-btn';
+        btn.innerHTML = `<span class="day-dot" style="background:${day.dotColor}; color:${day.dotColor};"></span>${day.name}`;
+        btn.onclick = () => startPickMode(day.jsDay);
+        container.appendChild(btn);
+      });
+    }
+
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach((sec) => sec.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      showSection('step-home');
+    }
+
+    function startPickMode(jsDay) {
+      selectedBirthDay = jsDay;
+      const statusEl = document.getElementById('pickStatusText');
+      if (jsDay === null) {
+        statusEl.textContent = "โหมดเสี่ยงทายทันที";
+      } else {
+        const dayObj = DAYS_INFO.find((d) => d.jsDay === jsDay);
+        statusEl.textContent = `เสี่ยงทายสำหรับท่านที่เกิด${dayObj.name}`;
+      }
+      shuffleDeck(false);
+      showSection('step-pick');
+    }
+
+    // สลับตำแหน่งไพ่ทั้ง 7 ใบแบบ Fisher-Yates
+    function shuffleDeck(animate) {
+      shuffledCards = [...CARD_FILES];
+      for (let i = shuffledCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledCards[i], shuffledCards[j]] = [shuffledCards[j], shuffledCards[i]];
+      }
+
+      const grid = document.getElementById('cardGrid');
+      grid.innerHTML = "";
+      const coverSrc = `${IMAGE_FOLDER}${encodeURIComponent(COVER_FILE)}${IMAGE_EXT}`;
+
+      shuffledCards.forEach((cardName, index) => {
+        const slot = document.createElement('div');
+        slot.className = animate ? 'card-slot shuffling' : 'card-slot';
+        slot.innerHTML = `<img src="${coverSrc}" alt="ไพ่ใบที่ ${index + 1}" onerror="this.parentElement.innerHTML='<div class=img-error-note>ไม่พบไฟล์<br>${COVER_FILE}${IMAGE_EXT}</div>'" />`;
+        slot.onclick = () => revealCard(cardName);
+        grid.appendChild(slot);
+      });
+    }
+
+    // เปิดการ์ดที่เลือก
+    function revealCard(cardName) {
+      const cardSrc = `${IMAGE_FOLDER}${encodeURIComponent(cardName)}${IMAGE_EXT}`;
+      const wrap = document.getElementById('resultCardWrap');
+      wrap.innerHTML = `<img src="${cardSrc}" alt="${cardName}" onerror="this.parentElement.innerHTML='<div class=img-error-note>ไม่พบไฟล์ภาพ ${cardName}${IMAGE_EXT}<br>กรุณาตรวจสอบชื่อไฟล์หรือนามสกุลไฟล์ในโค้ด</div>'" />`;
+
+      const thaksaBox = document.getElementById('thaksaBox');
+      if (selectedBirthDay !== null) {
+        renderThaksa(selectedBirthDay);
+        thaksaBox.style.display = 'block';
+      } else {
+        thaksaBox.style.display = 'none';
+      }
+
+      showSection('step-result');
+    }
+
+    // คำนวณและแสดงเกร็ดทักษาประจำวัน
+    function renderThaksa(birthJsDay) {
+      const todayJsDay = new Date().getDay();
+      const birthInfo = DAYS_INFO.find((d) => d.jsDay === birthJsDay);
+      const todayInfo = DAYS_INFO.find((d) => d.jsDay === todayJsDay);
+
+      const phumiIdx = (todayInfo.wheelIdx - birthInfo.wheelIdx + 8) % 8;
+      const phumi = THAKSA_PHUMI[phumiIdx];
+
+      // สีเสริมมงคลตามทักษาของวันเกิด (ศรี = +3, เดช = +2)
+      const sriColor = WHEEL_COLORS[(birthInfo.wheelIdx + 3) % 8];
+      const dechColor = WHEEL_COLORS[(birthInfo.wheelIdx + 2) % 8];
+
+      document.getElementById('thaksaTitle').textContent = `เกร็ดทักษาประจำ${todayInfo.name} (คนเกิด${birthInfo.name})`;
+      document.getElementById('thaksaBadge').textContent = `ภูมิ “${phumi.name}”`;
+      document.getElementById('thaksaText').textContent = phumi.text;
+      document.getElementById('thaksaColor').innerHTML =
+        `<strong>สีเสริมมงคลประจำวันเกิด:</strong> ${sriColor} (เสริมศรี โชคลาภ) หรือ ${dechColor} (เสริมเดช บารมี)`;
+    }
+
+    function drawAgain() {
+      shuffleDeck(false);
+      showSection('step-pick');
+    }
+
+    // เริ่มต้นระบบ
+    renderTodayDate();
+    renderDayButtons();
+  </script>
+</body>
+</html>
