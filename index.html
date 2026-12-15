@@ -510,10 +510,8 @@
     function startPickMode(jsDay) {
       selectedBirthDay = jsDay;
       if (jsDay !== null) {
-        // วิธีที่ 1: เลือกวันเกิดแล้วสุ่มเปิดการ์ดทันที
         revealCard(getRandomCard());
       } else {
-        // วิธีที่ 2: เข้าสู่หน้าวางไพ่คว่ำหน้าให้เลือกเอง
         document.getElementById('pickStatusText').textContent = "โหมดเลือกไพ่ด้วยตนเอง";
         shuffleDeck(false);
         showSection('step-pick');
@@ -544,7 +542,6 @@
       const cardSrc = `${IMAGE_FOLDER}${encodeURIComponent(cardName)}${IMAGE_EXT}`;
       const wrap = document.getElementById('resultCardWrap');
 
-      // รีเซ็ตแอนิเมชันเพื่อให้การ์ดพลิกใหม่ทุกครั้งที่กดสุ่มซ้ำ
       wrap.style.animation = 'none';
       wrap.offsetHeight;
       wrap.style.animation = null;
@@ -573,8 +570,8 @@
       const sriColor = WHEEL_COLORS[(birthInfo.wheelIdx + 3) % 8];
       const dechColor = WHEEL_COLORS[(birthInfo.wheelIdx + 2) % 8];
 
-      document.getElementById('thaksaTitle').textContent = `เกร็ดทักษาประจำ${todayInfo.name} (คนเกิด${birthInfo.name})`;
-      document.getElementById('thaksaBadge').textContent = `ภูมิ “${phumi.name}”`;
+      document.getElementById('thaksaTitle').textContent = `คนเกิด${birthInfo.name} ทักษาตกภูมิ${phumi.name}ในวันนี้`;
+      document.getElementById('thaksaBadge').textContent = `ประจำ${todayInfo.name}`;
       document.getElementById('thaksaText').textContent = phumi.text;
       document.getElementById('thaksaColor').innerHTML =
         `<strong>สีเสริมมงคลประจำวันเกิด:</strong> ${sriColor} (เสริมศรี โชคลาภ) หรือ ${dechColor} (เสริมเดช บารมี)`;
