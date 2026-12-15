@@ -351,14 +351,14 @@
     <section id="step-home" class="section active">
       <div class="mode-box">
         <h2 class="mode-heading">วิธีที่ 1: เสี่ยงทายตามวันเกิด</h2>
-        <p class="mode-desc">เลือกวันเกิดของท่าน เพื่อเปิดการ์ดมงคลพร้อมรับเกร็ดทักษาและสีเสริมดวงประจำวันนี้</p>
+        <p class="mode-desc">เลือกวันเกิดของท่าน ระบบจะสุ่มเปิดการ์ดมงคลพร้อมเกร็ดทักษาและสีเสริมดวงประจำวันนี้ให้ทันที</p>
         <div class="day-grid" id="dayButtons"></div>
       </div>
 
       <div class="mode-box">
-        <h2 class="mode-heading">วิธีที่ 2: เสี่ยงทายทันที</h2>
-        <p class="mode-desc">ตั้งจิตอธิษฐานแล้วเข้าสู่หน้าเลือกไพ่โดยไม่ต้องระบุวันเกิด</p>
-        <button class="btn-primary" onclick="startPickMode(null)">เข้าสู่หน้าเลือกไพ่ทันที</button>
+        <h2 class="mode-heading">วิธีที่ 2: เลือกไพ่ด้วยตนเอง</h2>
+        <p class="mode-desc">ตั้งจิตอธิษฐานแล้วเลือกหยิบไพ่ที่คว่ำหน้าอยู่ด้วยตนเองโดยไม่ต้องระบุวันเกิด</p>
+        <button class="btn-primary" onclick="startPickMode(null)">เข้าสู่หน้าเลือกไพ่</button>
       </div>
     </section>
 
@@ -397,11 +397,11 @@
 
   <script>
     /* =========================================================
-       ตั้งค่าไฟล์ภาพ (แก้ตรงนี้ง่าย ๆ หากนามสกุลไฟล์ไม่ใช่ .jpg)
+       ตั้งค่าไฟล์ภาพ
        ========================================================= */
-    const IMAGE_FOLDER = "";       // หากเก็บภาพในโฟลเดอร์ย่อย ให้ใส่เช่น "images/"
-    const IMAGE_EXT = ".jpeg";      // เปลี่ยนเป็น ".png" หรือ ".jpeg" ให้ตรงกับไฟล์จริง
-    const COVER_FILE = "Cover";    // ชื่อไฟล์ภาพหลังการ์ด
+    const IMAGE_FOLDER = "";
+    const IMAGE_EXT = ".jpeg";
+    const COVER_FILE = "Cover";
     const CARD_FILES = [
       "Card 1",
       "Card 2",
@@ -415,7 +415,6 @@
     /* =========================================================
        ข้อมูลวันและหลักทักษา (7 วันเกิด เทียบวงทักษา 8 ภูมิ)
        ========================================================= */
-    // ลำดับวงทักษาตามเข็มนาฬิกา: อาทิตย์(0), จันทร์(1), อังคาร(2), พุธ(3), เสาร์(4), พฤหัสบดี(5), ราหู(6), ศุกร์(7)
     const DAYS_INFO = [
       { jsDay: 0, name: "วันอาทิตย์", wheelIdx: 0, dotColor: "#e74c3c" },
       { jsDay: 1, name: "วันจันทร์",  wheelIdx: 1, dotColor: "#f1c40f" },
@@ -427,14 +426,14 @@
     ];
 
     const WHEEL_COLORS = [
-      "สีแดง",                 // 0: อาทิตย์
-      "สีเหลือง สีขาว สีครีม",    // 1: จันทร์
-      "สีชมพู",                 // 2: อังคาร
-      "สีเขียว",                // 3: พุธ
-      "สีม่วง สีดำ",             // 4: เสาร์
-      "สีส้ม สีแสด สีทอง",       // 5: พฤหัสบดี
-      "สีเทา สีน้ำตาลเข้ม",       // 6: ราหู
-      "สีฟ้า สีน้ำเงิน"           // 7: ศุกร์
+      "สีแดง",
+      "สีเหลือง สีขาว สีครีม",
+      "สีชมพู",
+      "สีเขียว",
+      "สีม่วง สีดำ",
+      "สีส้ม สีแสด สีทอง",
+      "สีเทา สีน้ำตาลเข้ม",
+      "สีฟ้า สีน้ำเงิน"
     ];
 
     const THAKSA_PHUMI = [
@@ -472,10 +471,9 @@
       }
     ];
 
-    let selectedBirthDay = null; // null = ไม่ระบุวันเกิด, 0-6 = วันอาทิตย์-วันเสาร์
+    let selectedBirthDay = null;
     let shuffledCards = [];
 
-    // แสดงวันที่ปัจจุบันแบบไทย
     function renderTodayDate() {
       const now = new Date();
       const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
@@ -483,7 +481,6 @@
       document.getElementById('todayDateText').textContent = thaiDate;
     }
 
-    // สร้างปุ่มเลือกวันเกิด 7 วัน
     function renderDayButtons() {
       const container = document.getElementById('dayButtons');
       container.innerHTML = "";
@@ -506,20 +503,23 @@
       showSection('step-home');
     }
 
-    function startPickMode(jsDay) {
-      selectedBirthDay = jsDay;
-      const statusEl = document.getElementById('pickStatusText');
-      if (jsDay === null) {
-        statusEl.textContent = "โหมดเสี่ยงทายทันที";
-      } else {
-        const dayObj = DAYS_INFO.find((d) => d.jsDay === jsDay);
-        statusEl.textContent = `เสี่ยงทายสำหรับท่านที่เกิด${dayObj.name}`;
-      }
-      shuffleDeck(false);
-      showSection('step-pick');
+    function getRandomCard() {
+      return CARD_FILES[Math.floor(Math.random() * CARD_FILES.length)];
     }
 
-    // สลับตำแหน่งไพ่ทั้ง 7 ใบแบบ Fisher-Yates
+    function startPickMode(jsDay) {
+      selectedBirthDay = jsDay;
+      if (jsDay !== null) {
+        // วิธีที่ 1: เลือกวันเกิดแล้วสุ่มเปิดการ์ดทันที
+        revealCard(getRandomCard());
+      } else {
+        // วิธีที่ 2: เข้าสู่หน้าวางไพ่คว่ำหน้าให้เลือกเอง
+        document.getElementById('pickStatusText').textContent = "โหมดเลือกไพ่ด้วยตนเอง";
+        shuffleDeck(false);
+        showSection('step-pick');
+      }
+    }
+
     function shuffleDeck(animate) {
       shuffledCards = [...CARD_FILES];
       for (let i = shuffledCards.length - 1; i > 0; i--) {
@@ -540,10 +540,15 @@
       });
     }
 
-    // เปิดการ์ดที่เลือก
     function revealCard(cardName) {
       const cardSrc = `${IMAGE_FOLDER}${encodeURIComponent(cardName)}${IMAGE_EXT}`;
       const wrap = document.getElementById('resultCardWrap');
+
+      // รีเซ็ตแอนิเมชันเพื่อให้การ์ดพลิกใหม่ทุกครั้งที่กดสุ่มซ้ำ
+      wrap.style.animation = 'none';
+      wrap.offsetHeight;
+      wrap.style.animation = null;
+
       wrap.innerHTML = `<img src="${cardSrc}" alt="${cardName}" onerror="this.parentElement.innerHTML='<div class=img-error-note>ไม่พบไฟล์ภาพ ${cardName}${IMAGE_EXT}<br>กรุณาตรวจสอบชื่อไฟล์หรือนามสกุลไฟล์ในโค้ด</div>'" />`;
 
       const thaksaBox = document.getElementById('thaksaBox');
@@ -557,7 +562,6 @@
       showSection('step-result');
     }
 
-    // คำนวณและแสดงเกร็ดทักษาประจำวัน
     function renderThaksa(birthJsDay) {
       const todayJsDay = new Date().getDay();
       const birthInfo = DAYS_INFO.find((d) => d.jsDay === birthJsDay);
@@ -566,7 +570,6 @@
       const phumiIdx = (todayInfo.wheelIdx - birthInfo.wheelIdx + 8) % 8;
       const phumi = THAKSA_PHUMI[phumiIdx];
 
-      // สีเสริมมงคลตามทักษาของวันเกิด (ศรี = +3, เดช = +2)
       const sriColor = WHEEL_COLORS[(birthInfo.wheelIdx + 3) % 8];
       const dechColor = WHEEL_COLORS[(birthInfo.wheelIdx + 2) % 8];
 
@@ -578,11 +581,14 @@
     }
 
     function drawAgain() {
-      shuffleDeck(false);
-      showSection('step-pick');
+      if (selectedBirthDay !== null) {
+        revealCard(getRandomCard());
+      } else {
+        shuffleDeck(false);
+        showSection('step-pick');
+      }
     }
 
-    // เริ่มต้นระบบ
     renderTodayDate();
     renderDayButtons();
   </script>
